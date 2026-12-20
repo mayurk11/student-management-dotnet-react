@@ -17,6 +17,9 @@ namespace StudentManagementAPI
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            // Controllers
+            builder.Services.AddControllers();
+
             // CORS Configuration
             builder.Services.AddCors(options =>
             {
@@ -35,21 +38,21 @@ namespace StudentManagementAPI
             //{
             //    app.UseExceptionHandler("/Home/Error");
             //}
-            //app.UseRouting();
+            app.UseRouting();
 
             // Middleware
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             // Enable CORS
             app.UseCors("AllowReactApp");
 
             app.UseAuthorization();
 
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
+            app.MapControllers();
+            //app.MapControllerRoute(
+            //    name: "default",
+            //    pattern: "{controller=Home}/{action=Index}/{id?}")
+            //    .WithStaticAssets();
 
             app.Run();
         }
