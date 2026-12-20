@@ -8,7 +8,6 @@ import StudentList from "./Pages/StudentList";
 import CourseList from "./Pages/CourseList";
 
 
-
 function App() {
   return (
     <div className="min-h-screen bg-gray-100">

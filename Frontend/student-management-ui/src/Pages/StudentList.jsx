@@ -2,39 +2,32 @@ import { useEffect, useState } from "react";
 import api from "../services/api";
 
 function StudentList() {
+
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch students from backend
-  const fetchStudents = async () => {
-    try {
-      const response = await api.get("/students");
+   // Fetch students from backend
+    const fetchStudents = async () => {
+        try {
+            const response = await api.get("/students");
 
-      setStudents(response.data);
-      setError("");
-    } catch (error) {
-      console.log("API Error:", error);
+            setStudents(response.data);
+            setError("");
+        }
+        catch (error) {
+            console.error("Error fetching students:", error);
+            setError("Unable to fetch students. Please check backend connection.");
+        }
+        finally {
+            setLoading(false);
+        }
+    };
 
-      if (error.response) {
-        console.log("Status:", error.response.status);
-        console.log("Response:", error.response.data);
-      } else if (error.request) {
-        console.log("No response received from server");
-      } else {
-        console.log("Error Message:", error.message);
-      }
-
-      setError("Unable to fetch students.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Call API when component loads
-  useEffect(() => {
-    fetchStudents();
-  }, []);
+    // Call API when component loads
+    useEffect(() => {
+        fetchStudents();
+    }, []);
 
   return (
     <div className="p-6">
