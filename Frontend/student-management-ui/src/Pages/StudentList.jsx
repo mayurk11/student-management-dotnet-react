@@ -1,40 +1,83 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 function StudentList() {
-
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-   // Fetch students from backend
-    const fetchStudents = async () => {
-        try {
-            const response = await api.get("/students");
+  // Fetch students from backend
+  const fetchStudents = async () => {
+    try {
+      const response = await api.get("/students");
 
-            setStudents(response.data);
-            setError("");
-        }
-        catch (error) {
-            console.error("Error fetching students:", error);
-            setError("Unable to fetch students. Please check backend connection.");
-        }
-        finally {
-            setLoading(false);
-        }
-    };
+      setStudents(response.data);
+      setError("");
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      setError("Unable to fetch students. Please check backend connection.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    // Call API when component loads
-    useEffect(() => {
-        fetchStudents();
-    }, []);
+  // Call API when component loads
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  // To add student navigator
+  const navigate = useNavigate();
+
+  //   delete student;
+  const [deletingId, setDeletingId] = useState(null);
+
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this student?",
+    );
+
+    if (!confirmDelete) {
+      return;
+    }
+
+    try {
+      setDeletingId(id);
+
+      await api.delete(`/students/${id}`);
+
+      alert("Student deleted successfully!");
+
+      // Refresh student list
+      fetchStudents();
+    } catch (error) {
+      console.error("Delete Student Error:", error);
+
+      if (error.response) {
+        alert(
+          typeof error.response.data === "string"
+            ? error.response.data
+            : "Unable to delete student.",
+        );
+      } else {
+        alert("Unable to connect to the server.");
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Student List</h1>
 
-        <button className="bg-blue-600 text-white px-4 py-2 rounded">
+        <button
+          onClick={() => navigate("/students/add")}
+          className="bg-blue-600 text-white px-4 py-2 rounded"
+        >
           Add Student
         </button>
       </div>
@@ -58,6 +101,7 @@ function StudentList() {
                 <th className="border p-3">Date of Birth</th>
                 <th className="border p-3">Gender</th>
                 <th className="border p-3">Course ID</th>
+                <th className="border p-3">Actions</th>
               </tr>
             </thead>
 
@@ -84,6 +128,26 @@ function StudentList() {
                     <td className="border p-3">{student.gender}</td>
 
                     <td className="border p-3">{student.courseId}</td>
+
+                    <td className="border p-3">
+                      <button
+                        onClick={() =>
+                          navigate(`/students/edit/${student.studentId}`)
+                        }
+                        className="bg-yellow-500 text-white px-3 py-1 rounded"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(student.studentId)}
+                        disabled={deletingId === student.studentId}
+                        className="bg-red-600 text-white px-3 py-1 rounded ml-2 disabled:bg-gray-400"
+                      >
+                        {deletingId === student.studentId
+                          ? "Deleting..."
+                          : "Delete"}
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
