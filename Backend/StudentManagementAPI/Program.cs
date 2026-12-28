@@ -17,6 +17,10 @@ namespace StudentManagementAPI
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            // 1. Add Swagger services
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
             // Controllers
             builder.Services.AddControllers();
 
@@ -32,6 +36,13 @@ namespace StudentManagementAPI
             });
 
             var app = builder.Build();
+
+            // 2. Enable Swagger middleware (usually in Development only)
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
 
             //// Configure the HTTP request pipeline.
             //if (!app.Environment.IsDevelopment())
