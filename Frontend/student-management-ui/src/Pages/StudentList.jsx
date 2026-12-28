@@ -8,6 +8,9 @@ function StudentList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Search state
+  const [search, setSearch] = useState("");
+
   // Fetch students from backend
   const fetchStudents = async () => {
     try {
@@ -69,6 +72,14 @@ function StudentList() {
     }
   };
 
+  // search by name/ email
+  const filteredStudents = students.filter((student) => {
+    return (
+      student.fullName.toLowerCase().includes(search.trim().toLowerCase()) ||
+      student.email.toLowerCase().includes(search.trim().toLowerCase())
+    );
+  });
+
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
@@ -80,6 +91,16 @@ function StudentList() {
         >
           Add Student
         </button>
+      </div>
+      {/* Search Student */}
+      <div className="mb-6">
+        <input
+          type="text"
+          placeholder="Search by name or email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full md:w-96 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
       </div>
 
       {/* Loading Message */}
@@ -106,14 +127,21 @@ function StudentList() {
             </thead>
 
             <tbody>
-              {students.length === 0 ? (
+              {/* {students.length === 0 ? ( */}
+              {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="text-center p-4">
+                  {/* <td colSpan="7" className="text-center p-4">
                     No students found.
+                  </td> */}
+
+                  <td colSpan="8" className="text-center p-4">
+                    {search.trim()
+                      ? "No matching students found."
+                      : "No students found."}
                   </td>
                 </tr>
               ) : (
-                students.map((student) => (
+                filteredStudents.map((student) => (
                   <tr key={student.studentId}>
                     <td className="border p-3">{student.studentId}</td>
 
